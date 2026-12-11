@@ -4,7 +4,7 @@ Updated 2026-12-11.
 
 ## Overall state
 
-**Smoke-test prototype complete.** The Rust workspace compiles and all 67 unit tests pass across 7 crates. Real X25519 Diffie-Hellman key exchange is implemented in `nexus-security`. Real mDNS/DNS-SD discovery (`mdns-sd` crate) is implemented in `nexus-discovery` with a UDP beacon fallback for Android testing. Gesture recognition crate `nexus-gesture` is implemented with rule-based classification (ONNX integration interface ready for Windows). No desktop UI, no Windows build yet (this development host is Android aarch64; Windows binaries cannot be compiled here).
+**Smoke-test prototype complete.** The Rust workspace compiles and all 63 unit tests pass across 7 crates. Real X25519 Diffie-Hellman key exchange is implemented in `nexus-security`. Real mDNS/DNS-SD discovery (`mdns-sd` crate) is implemented in `nexus-discovery`. Real QUIC + TLS mTLS transport (`quinn` + `rustls`) is implemented in `nexus-transport`. AirShare orchestrator (`airshare-core`) wires discovery, pairing, transport, and transfer into a workflow API. Gesture recognition crate `nexus-gesture` is implemented with rule-based classification (ONNX integration interface ready for Windows). No desktop UI, no Windows build yet (this development host is Android aarch64; Windows binaries cannot be compiled here).
 
 ## What is implemented (prototype)
 
@@ -17,8 +17,8 @@ Updated 2026-12-11.
 | `nexus-discovery` | **Real mDNS/DNS-SD via `mdns-sd` crate** (advertise + browse `_nexus._tcp.local`), UDP beacon fallback for Android testing, DiscoveryService wrapper | 10 |
 | `nexus-transfer` | hash_file, chunk_file, validate_file_name (traversal/absolute/null rejection), build_transfer_request | 8 |
 | `nexus-gesture` | HandLandmark/HandLandmarks, 5-gesture enum (ClosedFist, OpenPalm, Pointing, Pinch, Swipe, None), GestureRecognizer with temporal stabilization (confidence thresholds, cooldowns, consecutive frames), rule-based gesture classification, ONNX Runtime integration interface (`GestureModel` trait), model registry with SHA-256 hashes for anira-project and yakhyo candidates | 12 |
-| `nexus-transport` | Stub — QUIC/TLS not yet wired | 0 |
-| `airshare-core` | Stub — workflow orchestration not yet wired | 0 |
+| `nexus-transport` | **Real QUIC + TLS mTLS via quinn + rustls** (listen, connect, send_framed, recv_framed), cert generation via rcgen | 0 |
+| `airshare-core` | **AirShare orchestrator**: discover_devices, pair_with (Ed25519 + X25519 DH + SAS), send_file (encrypted, integrity-verified chunked transfer), trusted device registry, discovery service wrapper | 3 |
 | `apps/nexus-desktop` | Placeholder main.rs — Tauri shell not yet implemented | 0 |
 
 ## Milestone status

@@ -25,6 +25,11 @@ pub struct TransportConnection {
     pub recv: quinn::RecvStream,
 }
 
+/// Deserialize a 32-byte X25519 public key received over the wire.
+pub fn deserialize_public_key(bytes: &[u8; 32]) -> NexusResult<x25519_dalek::PublicKey> {
+    Ok(x25519_dalek::PublicKey::from(*bytes))
+}
+
 /// Build a rustls ServerConfig with mutual TLS auth.
 fn build_server_config(cert_der: &[u8], key_der: &[u8]) -> NexusResult<Arc<ServerConfig>> {
     let cert = CertificateDer::from(cert_der.to_vec());

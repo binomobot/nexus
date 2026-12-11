@@ -9,6 +9,7 @@ tokio = { workspace = true }
 quinn = { workspace = true }
 rustls = { workspace = true }
 rcgen = { workspace = true }
+x25519-dalek = { workspace = true }
 nexus-core = { path = "../nexus-core" }
 nexus-security = { path = "../nexus-security" }
 nexus-protocol = { path = "../nexus-protocol" }

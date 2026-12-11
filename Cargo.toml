@@ -42,6 +42,9 @@ rcgen = "0.11"
 # mDNS / DNS-SD discovery (pure Rust, cross-platform: Windows/Linux/macOS/Android)
 mdns-sd = "0.21"
 
+# Test utilities
+tempfile = "3"
+
 [profile.dev]
 opt-level = 1
 
