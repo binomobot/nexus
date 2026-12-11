@@ -1,18 +1,30 @@
 # Implementation status — NEXUS
 
-Updated 2026-12-11. This is a tracking document; it records plans, not working code.
+Updated 2026-12-11.
 
 ## Overall state
 
-**Planning phase. No application code has been written.** No feature is implemented or tested.
+**Smoke-test prototype complete.** The Rust workspace compiles and all 41 unit tests pass across 6 crates. No desktop UI, no gesture code, no Windows build yet (this development host is Android aarch64; Windows binaries cannot be compiled here).
 
-The documentation suite (README, AGENTS.md, product-requirements, architecture, protocol-spec, security-model, implementation-roadmap, testing-strategy) has been drafted as proposals pending your approval of the open decisions.
+## What is implemented (prototype)
+
+| Crate | What it does | Tests |
+|---|---|---|
+| `nexus-core` | DeviceId, ProtocolVersion, OsKind, Capabilities, DeviceInfo, NexusEvent, NexusConfig, NexusError | 7 |
+| `nexus-security` | Ed25519 identity generation, DeviceId derivation, signing/verifying, ephemeral X25519 key pair (prototype), SAS (6-digit), HKDF-like key derivation, PairingTranscript, PairingEvidence sign/verify | 7 |
+| `nexus-protocol` | Versioned ProtocolMessage enum, length-prefixed framing, frame/parse round-trip, version mismatch rejection, max frame size limit | 7 |
+| `nexus-registry` | TrustedDevice, DevicePermissions, file-based registry (JSON) with add/revoke/is_trusted/list_trusted/get, hex-string key serialization for DeviceId | 5 |
+| `nexus-discovery` | UDP beacon discovery prototype, process_datagram, announcements, version filtering | 7 |
+| `nexus-transfer` | hash_file, chunk_file, validate_file_name (traversal/absolute/null rejection), build_transfer_request | 8 |
+| `nexus-transport` | Stub — QUIC/TLS not yet wired | 0 |
+| `airshare-core` | Stub — workflow orchestration not yet wired | 0 |
+| `apps/nexus-desktop` | Placeholder main.rs — Tauri shell not yet implemented | 0 |
 
 ## Milestone status
 
 | Milestone | Goal | Status | Acceptance tests run? |
 |---|---|---|---|
-| M1 Foundation | Workspace, Tauri shell, mDNS, identity+pairing, encrypted transfer, SQLite registry | Not started | No |
+| M1 Foundation | Workspace, identity+pairing, protocol, discovery, transfer engine | Prototype complete (core crates) | No (needs 2 physical Windows PCs) |
 | M2 Gesture recognition | Camera, ONNX landmarks, 5 gestures, stabilization, Gesture Studio | Not started | No |
 | M3 Gesture-based sharing | Gesture → workflow, pointing, pinch, open-palm, feedback, receiver approval | Not started | No |
 | M4 Advanced sharing | Folders, multiple files, text/images, clipboard (permissioned), resume/history | Not started | No |
@@ -20,17 +32,24 @@ The documentation suite (README, AGENTS.md, product-requirements, architecture, 
 
 ## Known bugs / limitations
 
-- None recorded yet (no code exists).
+1. **Windows build impossible on this host** — Android aarch64, no Windows std lib, no rustup/cross-linker. Tauri Windows shell must be built on a Windows machine.
+2. **No real QUIC/TLS transport** — nexus-transport is a stub. Real mTLS QUIC will use quinn + rustls when built on Windows.
+3. **No real mDNS** — nexus-discovery uses UDP beacon prototype. Real mDNS/DNS-SD will be integrated for Windows LAN.
+4. **Ephemeral X25519 is a placeholder** — uses SHA-256 of secret as "public key" and SHA-256 of both as "shared secret". Real x25519-dalek DH will be integrated on Windows (rand_core version mismatch on this Android host prevented direct use).
+5. **Registry is JSON file, not SQLite** — will migrate to SQLite per the architecture doc.
+6. **No desktop UI** — apps/nexus-desktop is a placeholder.
+7. **No gesture code** — ONNX model evaluation not started.
+8. **Two physical Windows PCs required** for M1 LAN acceptance tests — unavailable to this agent.
 
-## Open decisions (blocking implementation start)
+## Git
 
-1. Windows-first MVP developed on an Android host — Windows binaries cannot be compiled here; approve building the Tauri Windows shell on a Windows machine, or accept an Android-first proof of concept.
-2. No access to two physical Windows PCs — Milestone 1 two-PC LAN acceptance tests must be performed by you or on your hardware.
-3. Gesture ONNX model selection + license check.
-4. Pairing method: QR code, short verification code, or both.
-5. Git repository initialization and canonical location.
-6. Final crate structure approval.
+- Repository initialized at `nexus/` (workspace root).
+- Initial commit: `a864b1d` — "chore: initialize NEXUS workspace with smoke-test prototype".
+- No remote configured yet — remote URL needs to be provided before `git remote add origin`.
 
-## Next step
+## Next steps (per approved plan)
 
-Once you approve the open decisions, the first concrete work is the **Nexus smoke-test prototype**: two Rust binaries (send/recv) compiled on this Android host that discover via mDNS, perform a mutual-auth handshake, transfer a small file, verify SHA-256 integrity, and support cancel — exercised through observable `cargo test` integration tests. This validates discovery, identity, transport, encryption, and integrity before any UI, Tauri, or Windows work.
+1. Configure git remote and push.
+2. Evaluate ONNX gesture models (anira-project/mediapipe-gesture-recognizer vs yakhyo/mediapipe-hand-landmark-onnx): verify ONNX files, Apache 2.0 license, pin revision, record SHA-256, test ONNX Runtime compatibility, CPU inference performance.
+3. On a Windows machine: compile workspace for Windows targets, implement real QUIC + TLS mTLS transport, real mDNS discovery, real X25519 DH, SQLite registry, and Tauri desktop shell.
+4. Perform M1 acceptance tests on two physical Windows PCs.

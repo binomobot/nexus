@@ -41,6 +41,21 @@ secrets/
 *.pem
 *.seed
 
+# Environment files and credentials
+.env
+.env.*
+*.env
+credentials/
+*.credential
+*.credentials
+
+# Certificates and TLS artifacts
+*.crt
+*.cer
+*.cert
+*.pfx
+*.p12
+
 # OS
 .DS_Store
 Thumbs.db
