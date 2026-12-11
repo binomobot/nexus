@@ -10,5 +10,7 @@ serde_json = { workspace = true }
 nexus-core = { path = "../nexus-core" }
 nexus-protocol = { path = "../nexus-protocol" }
 thiserror = "2"
+mdns-sd = { workspace = true }
+sha2 = { workspace = true }
 
 [dev-dependencies]

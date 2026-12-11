@@ -4,7 +4,7 @@ Updated 2026-12-11.
 
 ## Overall state
 
-**Smoke-test prototype complete.** The Rust workspace compiles and all 57 unit tests pass across 7 crates. Real X25519 Diffie-Hellman key exchange is implemented in `nexus-security`. Gesture recognition crate `nexus-gesture` is implemented with rule-based classification (ONNX integration interface ready for Windows). No desktop UI, no Windows build yet (this development host is Android aarch64; Windows binaries cannot be compiled here).
+**Smoke-test prototype complete.** The Rust workspace compiles and all 67 unit tests pass across 7 crates. Real X25519 Diffie-Hellman key exchange is implemented in `nexus-security`. Real mDNS/DNS-SD discovery (`mdns-sd` crate) is implemented in `nexus-discovery` with a UDP beacon fallback for Android testing. Gesture recognition crate `nexus-gesture` is implemented with rule-based classification (ONNX integration interface ready for Windows). No desktop UI, no Windows build yet (this development host is Android aarch64; Windows binaries cannot be compiled here).
 
 ## What is implemented (prototype)
 
@@ -14,7 +14,7 @@ Updated 2026-12-11.
 | `nexus-security` | Ed25519 identity generation, DeviceId derivation, signing/verifying, **real X25519 Diffie-Hellman** key exchange, SAS (6-digit), HKDF-like key derivation, PairingTranscript, PairingEvidence sign/verify | 11 |
 | `nexus-protocol` | Versioned ProtocolMessage enum, length-prefixed framing, frame/parse round-trip, version mismatch rejection, max frame size limit | 7 |
 | `nexus-registry` | TrustedDevice, DevicePermissions, file-based registry (JSON) with add/revoke/is_trusted/list_trusted/get, hex-string key serialization for DeviceId | 5 |
-| `nexus-discovery` | UDP beacon discovery prototype, process_datagram, announcements, version filtering | 7 |
+| `nexus-discovery` | **Real mDNS/DNS-SD via `mdns-sd` crate** (advertise + browse `_nexus._tcp.local`), UDP beacon fallback for Android testing, DiscoveryService wrapper | 10 |
 | `nexus-transfer` | hash_file, chunk_file, validate_file_name (traversal/absolute/null rejection), build_transfer_request | 8 |
 | `nexus-gesture` | HandLandmark/HandLandmarks, 5-gesture enum (ClosedFist, OpenPalm, Pointing, Pinch, Swipe, None), GestureRecognizer with temporal stabilization (confidence thresholds, cooldowns, consecutive frames), rule-based gesture classification, ONNX Runtime integration interface (`GestureModel` trait), model registry with SHA-256 hashes for anira-project and yakhyo candidates | 12 |
 | `nexus-transport` | Stub — QUIC/TLS not yet wired | 0 |
