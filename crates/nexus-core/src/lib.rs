@@ -25,6 +25,25 @@ impl DeviceId {
         Self(bytes)
     }
 
+    /// Create a DeviceId from a hex-encoded string (64 hex chars).
+    pub fn from_hex(hex: &str) -> NexusResult<Self> {
+        let bytes: Result<Vec<u8>, _> = hex
+            .as_bytes()
+            .chunks(2)
+            .map(|c| u8::from_str_radix(std::str::from_utf8(c).unwrap_or("00"), 16))
+            .collect();
+        let bytes = bytes
+            .map_err(|e| NexusError::Serialization(format!("invalid hex: {e}")))?;
+        if bytes.len() != 32 {
+            return Err(NexusError::Serialization(
+                "device id must be 32 bytes (64 hex chars)".into(),
+            ));
+        }
+        let mut arr = [0u8; 32];
+        arr.copy_from_slice(&bytes);
+        Ok(DeviceId::from_bytes(arr))
+    }
+
     /// Return the raw 32-byte fingerprint.
     pub fn as_bytes(&self) -> [u8; 32] {
         self.0
