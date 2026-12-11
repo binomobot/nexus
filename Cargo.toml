@@ -12,6 +12,8 @@ members = [
     "crates/nexus-transfer",
     "crates/nexus-gesture",
     "crates/airshare-core",
+]
+exclude = [
     "apps/nexus-desktop",
 ]
 
