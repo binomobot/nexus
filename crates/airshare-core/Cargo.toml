@@ -1,0 +1,18 @@
+[package]
+name = "airshare-core"
+description = "NEXUS AirShare orchestrator: discovery, pairing, transfer workflow"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tokio = { workspace = true }
+nexus-core = { path = "../nexus-core" }
+nexus-security = { path = "../nexus-security" }
+nexus-protocol = { path = "../nexus-protocol" }
+nexus-registry = { path = "../nexus-registry" }
+nexus-discovery = { path = "../nexus-discovery" }
+nexus-transport = { path = "../nexus-transport" }
+nexus-transfer = { path = "../nexus-transfer" }
+thiserror = "2"
+
+[dev-dependencies]

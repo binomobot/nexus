@@ -1,0 +1,15 @@
+[package]
+name = "nexus-registry"
+description = "NEXUS device registry: trusted devices, identities, permissions"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+nexus-core = { path = "../nexus-core" }
+nexus-security = { path = "../nexus-security" }
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"

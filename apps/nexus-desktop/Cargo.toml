@@ -1,0 +1,9 @@
+[package]
+name = "nexus-desktop"
+description = "NEXUS AirShare desktop shell (Tauri 2) — placeholder, not implemented in smoke test"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+
+[dev-dependencies]

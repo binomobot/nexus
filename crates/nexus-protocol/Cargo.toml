@@ -1,0 +1,13 @@
+[package]
+name = "nexus-protocol"
+description = "NEXUS versioned protocol messages and framing"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+nexus-core = { path = "../nexus-core" }
+thiserror = "2"
+
+[dev-dependencies]

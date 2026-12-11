@@ -1,0 +1,18 @@
+[package]
+name = "nexus-security"
+description = "NEXUS cryptography: Ed25519 identities, ephemeral key exchange, signing, SAS"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+ed25519-dalek = { workspace = true }
+rand = { workspace = true }
+sha2 = { workspace = true }
+hmac = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+nexus-core = { path = "../nexus-core" }
+thiserror = "2"
+
+[dev-dependencies]
+nexus-protocol = { path = "../nexus-protocol" }

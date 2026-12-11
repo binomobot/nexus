@@ -1,0 +1,46 @@
+# Rust
+/target/
+**/*.rs.bak
+*.d
+
+# Cargo
+Cargo.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Tauri / desktop (future)
+src-tauri/target/
+src-tauri/src/gen/
+src-tauri/target-dir
+
+# Databases (local device registry, transfer state)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Temporary transfers / staging files
+transfers/
+staging/
+*.part
+*.tmp
+
+# Downloaded model weights / gesture assets
+models/
+*.onnx
+*.pb
+
+# Secrets / identity keys (do not commit private keys)
+secrets/
+*.key
+*.pem
+*.seed
+
+# OS
+.DS_Store
+Thumbs.db
