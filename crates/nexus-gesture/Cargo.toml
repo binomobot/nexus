@@ -1,0 +1,12 @@
+[package]
+name = "nexus-gesture"
+description = "NEXUS gesture recognition: hand landmarks, 5-gesture classification, temporal stabilization"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+approx = "0.5"

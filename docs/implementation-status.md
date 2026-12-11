@@ -4,7 +4,7 @@ Updated 2026-12-11.
 
 ## Overall state
 
-**Smoke-test prototype complete.** The Rust workspace compiles and all 45 unit tests pass across 6 crates. Real X25519 Diffie-Hellman key exchange is now implemented in `nexus-security` (was a SHA-256 placeholder). No desktop UI, no gesture code, no Windows build yet (this development host is Android aarch64; Windows binaries cannot be compiled here).
+**Smoke-test prototype complete.** The Rust workspace compiles and all 57 unit tests pass across 7 crates. Real X25519 Diffie-Hellman key exchange is implemented in `nexus-security`. Gesture recognition crate `nexus-gesture` is implemented with rule-based classification (ONNX integration interface ready for Windows). No desktop UI, no Windows build yet (this development host is Android aarch64; Windows binaries cannot be compiled here).
 
 ## What is implemented (prototype)
 
@@ -16,6 +16,7 @@ Updated 2026-12-11.
 | `nexus-registry` | TrustedDevice, DevicePermissions, file-based registry (JSON) with add/revoke/is_trusted/list_trusted/get, hex-string key serialization for DeviceId | 5 |
 | `nexus-discovery` | UDP beacon discovery prototype, process_datagram, announcements, version filtering | 7 |
 | `nexus-transfer` | hash_file, chunk_file, validate_file_name (traversal/absolute/null rejection), build_transfer_request | 8 |
+| `nexus-gesture` | HandLandmark/HandLandmarks, 5-gesture enum (ClosedFist, OpenPalm, Pointing, Pinch, Swipe, None), GestureRecognizer with temporal stabilization (confidence thresholds, cooldowns, consecutive frames), rule-based gesture classification, ONNX Runtime integration interface (`GestureModel` trait), model registry with SHA-256 hashes for anira-project and yakhyo candidates | 12 |
 | `nexus-transport` | Stub — QUIC/TLS not yet wired | 0 |
 | `airshare-core` | Stub — workflow orchestration not yet wired | 0 |
 | `apps/nexus-desktop` | Placeholder main.rs — Tauri shell not yet implemented | 0 |
