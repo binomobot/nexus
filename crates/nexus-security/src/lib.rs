@@ -4,13 +4,13 @@
 //! All operations are pure Rust and cross-platform.
 
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
+use getrandom::getrandom;
 use hmac::{Hmac, Mac};
 use nexus_core::{DeviceId, NexusError, NexusResult};
-use rand::thread_rng;
-use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use serde_json;
 use sha2::{Digest, Sha256};
+use x25519_dalek::{EphemeralSecret, PublicKey as X25519PublicKey};
 
 /// Size of the short authentication string in digits.
 pub const SAS_DIGITS: usize = 6;
@@ -23,10 +23,12 @@ pub struct Identity {
 }
 
 impl Identity {
-    /// Generate a new random Ed25519 identity.
+    /// Generate a new random Ed25519 identity using getrandom for entropy.
     pub fn generate() -> NexusResult<Self> {
-        let mut rng = thread_rng();
-        let signing_key = SigningKey::generate(&mut rng);
+        let mut key_bytes = [0u8; 32];
+        getrandom(&mut key_bytes)
+            .map_err(|e| NexusError::Crypto(format!("RNG failure: {e}")))?;
+        let signing_key = SigningKey::from_bytes(&key_bytes);
         let verifying_key = signing_key.verifying_key();
         Ok(Self {
             signing_key,
@@ -62,50 +64,38 @@ pub fn device_id_from_public_key(verifying_key: &VerifyingKey) -> DeviceId {
 
 /// An ephemeral X25519 key pair for authenticated key exchange.
 ///
-/// Prototype: stores raw 32-byte secret and public keys. The real X25519
-/// Diffie-Hellman implementation (x25519-dalek) will be integrated when the
-/// Windows build path is validated; the interface below is intentionally
-/// simple so the swap is mechanical.
-#[derive(Debug, Clone)]
+/// Uses real X25519 Diffie-Hellman via `x25519-dalek`. The secret key is
+/// zeroized on drop via `ZeroizeOnDrop` (implemented by `EphemeralSecret`).
 pub struct EphemeralKeyPair {
-    pub secret: [u8; 32],
-    pub public: [u8; 32],
+    pub secret: EphemeralSecret,
+    pub public: X25519PublicKey,
 }
 
 impl EphemeralKeyPair {
-    /// Generate a new ephemeral key pair using random bytes.
+    /// Generate a new ephemeral X25519 key pair using system entropy.
     pub fn generate() -> Self {
-        let mut rng = thread_rng();
-        let mut secret = [0u8; 32];
-        rng.fill_bytes(&mut secret);
-        // Prototype: public key is a hash of the secret. Real implementation
-        // uses X25519 public key derivation.
-        let mut hasher = Sha256::new();
-        hasher.update(&secret);
-        let result = hasher.finalize();
-        let mut public = [0u8; 32];
-        public.copy_from_slice(&result);
+        let secret = EphemeralSecret::random();
+        let public = X25519PublicKey::from(&secret);
         Self { secret, public }
     }
 
-    /// Serialize the public key to 32 bytes.
+    /// Serialize the public key to 32 bytes for transmission over the wire.
     pub fn public_bytes(&self) -> [u8; 32] {
-        self.public
+        self.public.to_bytes()
     }
 }
 
-/// Perform X25519 key exchange (prototype placeholder).
+/// Perform X25519 Diffie-Hellman key exchange.
 ///
-/// Returns a 32-byte shared secret derived from both ephemeral keys.
-/// Real implementation uses X25519 Diffie-Hellman.
-pub fn shared_secret(our_secret: &[u8; 32], peer_public: &[u8; 32]) -> [u8; 32] {
-    let mut hasher = Sha256::new();
-    hasher.update(our_secret);
-    hasher.update(peer_public);
-    let result = hasher.finalize();
-    let mut bytes = [0u8; 32];
-    bytes.copy_from_slice(&result);
-    bytes
+/// Consumes our ephemeral secret (X25519 DH is single-use) and combines it
+/// with the peer's ephemeral public key to produce a 32-byte shared secret.
+pub fn shared_secret(our_secret: EphemeralSecret, peer_public: &X25519PublicKey) -> [u8; 32] {
+    our_secret.diffie_hellman(peer_public).to_bytes()
+}
+
+/// Deserialize a 32-byte X25519 public key received over the wire.
+pub fn deserialize_public_key(bytes: &[u8; 32]) -> NexusResult<X25519PublicKey> {
+    Ok(X25519PublicKey::from(*bytes))
 }
 
 /// Derive a short authentication string (SAS) from a shared secret.
@@ -215,6 +205,7 @@ impl PairingEvidence {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use nexus_protocol::PROTOCOL_VERSION;
 
     #[test]
     fn identity_generate_creates_unique_ids() {
@@ -267,14 +258,61 @@ mod tests {
     }
 
     #[test]
+    fn ephemeral_keypair_generate_creates_unique_pairs() {
+        let a = EphemeralKeyPair::generate();
+        let b = EphemeralKeyPair::generate();
+        assert_ne!(a.public_bytes(), b.public_bytes());
+    }
+
+    #[test]
+    fn shared_secret_matches_both_sides() {
+        // Alice and Bob each generate ephemeral key pairs.
+        let alice_sk = EphemeralSecret::random();
+        let alice_pk = X25519PublicKey::from(&alice_sk);
+        let bob_sk = EphemeralSecret::random();
+        let bob_pk = X25519PublicKey::from(&bob_sk);
+
+        // Alice computes shared secret from her secret + Bob's public key.
+        let alice_ss = shared_secret(alice_sk, &bob_pk);
+        // Bob computes shared secret from his secret + Alice's public key.
+        let bob_ss = shared_secret(bob_sk, &alice_pk);
+
+        // Both sides must derive the same shared secret.
+        assert_eq!(alice_ss, bob_ss);
+        assert_ne!(alice_ss, [0u8; 32]);
+    }
+
+    #[test]
+    fn shared_secret_differs_for_different_peers() {
+        let sk_a = EphemeralSecret::random();
+        let pk_a = X25519PublicKey::from(&sk_a);
+        let sk_b = EphemeralSecret::random();
+        let pk_b = X25519PublicKey::from(&sk_b);
+        let sk_c = EphemeralSecret::random();
+        let _pk_c = X25519PublicKey::from(&sk_c);
+
+        let ss_ab = shared_secret(sk_a, &pk_b);
+        let ss_ac = shared_secret(sk_c, &pk_a);
+
+        assert_ne!(ss_ab, ss_ac);
+    }
+
+    #[test]
+    fn deserialize_public_key_valid() {
+        let pair = EphemeralKeyPair::generate();
+        let deserialized = deserialize_public_key(&pair.public_bytes()).unwrap();
+        assert_eq!(deserialized.to_bytes(), pair.public_bytes());
+    }
+
+    #[test]
     fn pairing_evidence_sign_and_verify() {
         let initiator = Identity::generate().unwrap();
         let responder = Identity::generate().unwrap();
         let mut nonce = [0u8; 32];
-        thread_rng().fill_bytes(&mut nonce);
+        getrandom(&mut nonce).unwrap();
 
         let transcript = PairingTranscript {
-            protocol_version: nexus_protocol::PROTOCOL_VERSION,
+            protocol_version: PROTOCOL_VERSION,
             initiator_device_id: initiator.device_id(),
             responder_device_id: responder.device_id(),
             initiator_ephemeral_public: [1u8; 32],
@@ -294,10 +332,10 @@ mod tests {
     fn pairing_evidence_tampered_transcript_fails() {
         let identity = Identity::generate().unwrap();
         let mut nonce = [0u8; 32];
-        thread_rng().fill_bytes(&mut nonce);
+        getrandom(&mut nonce).unwrap();
 
         let transcript = PairingTranscript {
-            protocol_version: nexus_protocol::PROTOCOL_VERSION,
+            protocol_version: PROTOCOL_VERSION,
             initiator_device_id: identity.device_id(),
             responder_device_id: identity.device_id(),
             initiator_ephemeral_public: [1u8; 32],

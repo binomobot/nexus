@@ -4,14 +4,14 @@ Updated 2026-12-11.
 
 ## Overall state
 
-**Smoke-test prototype complete.** The Rust workspace compiles and all 41 unit tests pass across 6 crates. No desktop UI, no gesture code, no Windows build yet (this development host is Android aarch64; Windows binaries cannot be compiled here).
+**Smoke-test prototype complete.** The Rust workspace compiles and all 45 unit tests pass across 6 crates. Real X25519 Diffie-Hellman key exchange is now implemented in `nexus-security` (was a SHA-256 placeholder). No desktop UI, no gesture code, no Windows build yet (this development host is Android aarch64; Windows binaries cannot be compiled here).
 
 ## What is implemented (prototype)
 
 | Crate | What it does | Tests |
 |---|---|---|
 | `nexus-core` | DeviceId, ProtocolVersion, OsKind, Capabilities, DeviceInfo, NexusEvent, NexusConfig, NexusError | 7 |
-| `nexus-security` | Ed25519 identity generation, DeviceId derivation, signing/verifying, ephemeral X25519 key pair (prototype), SAS (6-digit), HKDF-like key derivation, PairingTranscript, PairingEvidence sign/verify | 7 |
+| `nexus-security` | Ed25519 identity generation, DeviceId derivation, signing/verifying, **real X25519 Diffie-Hellman** key exchange, SAS (6-digit), HKDF-like key derivation, PairingTranscript, PairingEvidence sign/verify | 11 |
 | `nexus-protocol` | Versioned ProtocolMessage enum, length-prefixed framing, frame/parse round-trip, version mismatch rejection, max frame size limit | 7 |
 | `nexus-registry` | TrustedDevice, DevicePermissions, file-based registry (JSON) with add/revoke/is_trusted/list_trusted/get, hex-string key serialization for DeviceId | 5 |
 | `nexus-discovery` | UDP beacon discovery prototype, process_datagram, announcements, version filtering | 7 |

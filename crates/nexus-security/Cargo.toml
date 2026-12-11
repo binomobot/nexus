@@ -6,7 +6,8 @@ edition = "2021"
 
 [dependencies]
 ed25519-dalek = { workspace = true }
-rand = { workspace = true }
+x25519-dalek = { workspace = true }
+getrandom = { workspace = true }
 sha2 = { workspace = true }
 hmac = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
